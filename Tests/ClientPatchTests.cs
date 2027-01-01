@@ -9,7 +9,7 @@ namespace Liquidwarp.WarpedTushonka.Tests;
 public class ClientPatchTests
 {
     [Test]
-    public void InfiniteSupplyPrefixesBindToInstalledClient()
+    public void PrefixesBindToInstalledClient()
     {
         // NUnit already has server Harmony loaded. Resolve the client version separately.
         var bep = Path.Combine(Environment.GetEnvironmentVariable("WARPEDTUSHONKA_TEST_SPT_PATH")!, "BepInEx");
@@ -38,8 +38,16 @@ public class ClientPatchTests
                 Assert.That(pointer.Invoke(null, [target]), Is.Not.Null, patch.Name);
                 var prefix = patch.GetMethod("Prefix", BindingFlags.Public | BindingFlags.Static)!;
                 Assert.That(prefix.CustomAttributes.Select(a => a.AttributeType.Name), Does.Contain("PatchPrefixAttribute"));
-                Assert.That(prefix.ReturnType, Is.EqualTo(typeof(bool)));
                 var args = prefix.GetParameters();
+                var parameters = string.Join(", ", target.GetParameters().Select(p => p.ParameterType.Name));
+                targets.Add($"{target.DeclaringType!.FullName}.{target.Name}({parameters})");
+                if (prefix.ReturnType == typeof(void))
+                {
+                    Assert.That(args.Select(p => (p.Name, p.ParameterType)),
+                        Is.EqualTo(target.GetParameters().Select(p => (p.Name, p.ParameterType))), patch.Name);
+                    continue;
+                }
+                Assert.That(prefix.ReturnType, Is.EqualTo(typeof(bool)));
                 Assert.That(args[0].Name, Is.EqualTo("__instance"));
                 Assert.That(args[0].ParameterType, Is.EqualTo(target.DeclaringType));
                 if (target.ReturnType == typeof(bool))
@@ -52,11 +60,10 @@ public class ClientPatchTests
                     Assert.That(args[1].Name, Is.EqualTo(power.Name));
                     Assert.That(args[1].ParameterType, Is.EqualTo(power.ParameterType));
                 }
-                var parameters = string.Join(", ", target.GetParameters().Select(p => p.ParameterType.Name));
-                targets.Add($"{target.DeclaringType!.FullName}.{target.Name}({parameters})");
             }
             Assert.That(targets, Is.EquivalentTo(new[]
             {
+                "BossSpawnScenario.ActivateWave(BossLocationSpawn)",
                 "EFT.UI.FuelSelectionCell.UpdateDetails()",
                 "EFT.Hideout.GeneratorBehaviour.SetSwitchedStatus(Boolean)",
                 "EFT.Hideout.AirFilteringUnitBehaviour.EnergyGenerationChanged(Boolean)",

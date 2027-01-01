@@ -7,6 +7,7 @@
         <GenerateDependencyFile>true</GenerateDependencyFile>
     </PropertyGroup>
     <ItemGroup>
+        <Compile Include="../Client/PartizanTargets.cs" Link="Client/PartizanTargets.cs" />
         <ProjectReference Include="../Server/WarpedTushonka.Server.csproj" />
         <ProjectReference Include="../Client/WarpedTushonka.Client.csproj" ReferenceOutputAssembly="false" OutputItemType="ClientPlugin" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
